@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TypeMaster - Professional Typing Test</title>
+    <meta name="description"
+        content="Test and improve your typing speed with TypeMaster. Choose between normal and pro modes with detailed statistics tracking.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+    <!-- Mode Selection Screen -->
+    <div id="mode-selection" class="screen active">
+        <div class="container">
+            <header class="header">
+                <h1 class="logo">
+                    <span class="logo-icon">⚡</span>
+                    TypeMaster
+                </h1>
+                <p class="tagline">Master your typing speed with precision</p>
+            </header>
+
+            <div class="mode-cards">
+                <div class="mode-card" id="normal-mode-card">
+                    <div class="mode-icon">📝</div>
+                    <h2>Normal Mode</h2>
+                    <p>Perfect for casual typing practice with flexible duration options</p>
+                    <ul class="feature-list">
+                        <li>1, 2, 5, or 10 minutes</li>
+                        <li>Real-time WPM tracking</li>
+                        <li>Accuracy statistics</li>
+                    </ul>
+                    <button class="btn btn-primary" onclick="selectMode('normal')">Start Normal Test</button>
+                </div>
+
+                <div class="mode-card" id="pro-mode-card">
+                    <div class="mode-icon">🏆</div>
+                    <h2>Pro Mode</h2>
+                    <p>Extended sessions for professional typists with detailed analytics</p>
+                    <ul class="feature-list">
+                        <li>10, 20, 30, or 60 minutes</li>
+                        <li>Advanced error tracking</li>
+                        <li>Backspace usage counter</li>
+                    </ul>
+                    <button class="btn btn-primary" onclick="selectMode('pro')">Start Pro Test</button>
+                </div>
+
+                <div class="mode-card" id="free-mode-card">
+                    <div class="mode-icon">📄</div>
+                    <h2>Free Typing Mode</h2>
+                    <p>Upload PDF and type with timed accuracy checking</p>
+                    <ul class="feature-list">
+                        <li>Upload PDF documents</li>
+                        <li>Timed tests (10-60 minutes)</li>
+                        <li>Full accuracy tracking</li>
+                    </ul>
+                    <button class="btn btn-primary" onclick="showPdfUpload()">Start Free Typing</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Duration Selection Screen -->
+    <div id="duration-selection" class="screen">
+        <div class="container">
+            <button class="btn-back" onclick="backToModeSelection()">← Back</button>
+
+            <header class="header">
+                <h1 id="duration-title">Select Duration</h1>
+                <p id="duration-subtitle">Choose how long you want to practice</p>
+            </header>
+
+            <div class="duration-grid" id="duration-grid">
+                <!-- Duration buttons will be inserted here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- PDF Upload Screen -->
+    <div id="pdf-upload" class="screen">
+        <div class="container">
+            <button class="btn-back" onclick="backToModeSelection()">← Back</button>
+
+            <header class="header">
+                <h1>Upload PDF Document</h1>
+                <p>Upload a PDF to practice typing with accuracy checking</p>
+            </header>
+
+            <div class="upload-area" id="pdf-upload-area">
+                <div class="upload-content">
+                    <div class="upload-icon">📄</div>
+                    <h3>Drop your PDF here</h3>
+                    <p>or click to browse</p>
+                    <input type="file" id="pdf-input" accept="application/pdf" hidden>
+                    <button class="btn btn-secondary" onclick="document.getElementById('pdf-input').click()">
+                        Choose PDF File
+                    </button>
+                </div>
+            </div>
+
+            <div id="pdf-progress" class="pdf-progress hidden">
+                <div class="progress-spinner"></div>
+                <p id="pdf-status">Extracting text from PDF...</p>
+            </div>
+
+            <div id="pdf-text-preview" class="extracted-preview hidden">
+                <h3>PDF Text Preview</h3>
+                <div id="pdf-preview-text" class="preview-text"></div>
+                <p class="preview-info">Select test duration to continue</p>
+
+                <div class="duration-grid pdf-duration-grid">
+                    <div class="duration-btn" onclick="startPdfTypingTest(10)">
+                        <span class="duration-value">10</span>
+                        <span class="duration-label">Minutes</span>
+                    </div>
+                    <div class="duration-btn" onclick="startPdfTypingTest(20)">
+                        <span class="duration-value">20</span>
+                        <span class="duration-label">Minutes</span>
+                    </div>
+                    <div class="duration-btn" onclick="startPdfTypingTest(30)">
+                        <span class="duration-value">30</span>
+                        <span class="duration-label">Minutes</span>
+                    </div>
+                    <div class="duration-btn" onclick="startPdfTypingTest(60)">
+                        <span class="duration-value">60</span>
+                        <span class="duration-label">Minutes</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Free Typing Screen -->
+    <div id="free-typing" class="screen">
+        <div class="free-typing-container">
+            <div class="free-typing-header">
+                <div class="free-typing-info">
+                    <span class="mode-badge">Free Typing Mode</span>
+                    <div class="timer" id="free-timer">00:00</div>
+                </div>
+                <div class="free-typing-actions">
+                    <button class="btn-submit" onclick="submitFreeTyping()">Submit Test</button>
+                    <button class="btn-quit" onclick="quitFreeTyping()">Quit</button>
+                </div>
+            </div>
+
+            <div class="free-stats-bar">
+                <div class="stat-item">
+                    <span class="stat-label">WPM</span>
+                    <span class="stat-value" id="free-wpm-display">0</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Words Typed</span>
+                    <span class="stat-value" id="free-words-display">0</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Characters</span>
+                    <span class="stat-value" id="free-chars-display">0</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Time Elapsed</span>
+                    <span class="stat-value" id="free-elapsed-display">0:00</span>
+                </div>
+            </div>
+
+            <div class="free-typing-editor" id="free-typing-editor" contenteditable="true" spellcheck="false">
+                Start typing here from your book or paper...
+            </div>
+        </div>
+    </div>
+
+    <!-- Typing Test Screen -->
+    <div id="typing-test" class="screen">
+        <div class="test-container">
+            <div class="test-header">
+                <div class="test-info">
+                    <span id="test-mode-label" class="mode-badge">Normal Mode</span>
+                    <div class="timer" id="timer">00:00</div>
+                </div>
+                <button class="btn-quit" onclick="quitTest()">Quit Test</button>
+            </div>
+
+            <div class="stats-bar">
+                <div class="stat-item">
+                    <span class="stat-label">WPM</span>
+                    <span class="stat-value" id="wpm-display">0</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Accuracy</span>
+                    <span class="stat-value" id="accuracy-display">100%</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Errors</span>
+                    <span class="stat-value" id="errors-display">0</span>
+                </div>
+            </div>
+
+            <div class="text-display" id="text-display">
+                <!-- Text will be inserted here -->
+            </div>
+
+            <textarea id="typing-input" class="typing-input" placeholder="Start typing here..." spellcheck="false"
+                autocomplete="off" autocorrect="off" autocapitalize="off"></textarea>
+        </div>
+    </div>
+
+    <!-- Results Screen -->
+    <div id="results" class="screen">
+        <div class="container">
+            <header class="header">
+                <h1>Test Complete! 🎉</h1>
+                <p>Here are your results</p>
+            </header>
+
+            <div class="results-grid">
+                <div class="result-card primary">
+                    <div class="result-icon">⚡</div>
+                    <div class="result-value" id="result-wpm">0</div>
+                    <div class="result-label">Words Per Minute</div>
+                </div>
+
+                <div class="result-card">
+                    <div class="result-icon">✓</div>
+                    <div class="result-value" id="result-accuracy">0%</div>
+                    <div class="result-label">Accuracy</div>
+                </div>
+
+                <div class="result-card">
+                    <div class="result-icon">📝</div>
+                    <div class="result-value" id="result-total-words">0</div>
+                    <div class="result-label">Total Words Typed</div>
+                </div>
+
+                <div class="result-card">
+                    <div class="result-icon">❌</div>
+                    <div class="result-value" id="result-wrong-words">0</div>
+                    <div class="result-label">Wrong Words</div>
+                </div>
+
+                <div class="result-card">
+                    <div class="result-icon">🔤</div>
+                    <div class="result-value" id="result-wrong-keys">0</div>
+                    <div class="result-label">Wrong Keys</div>
+                </div>
+
+                <div class="result-card">
+                    <div class="result-icon">⌫</div>
+                    <div class="result-value" id="result-backspaces">0</div>
+                    <div class="result-label">Backspace Used</div>
+                </div>
+            </div>
+
+            <div class="results-actions">
+                <button class="btn btn-primary" onclick="backToModeSelection()">New Test</button>
+                <button class="btn btn-secondary" onclick="retryTest()">Retry Same Test</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script>
+        // Configure PDF.js worker
+        pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    </script>
+    <script src="texts.js"></script>
+    <script src="app.js"></script>
+</body>
+
+</html>
